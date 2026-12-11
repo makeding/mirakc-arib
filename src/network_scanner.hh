@@ -88,10 +88,10 @@ class NetworkScanner final : public PacketSink,
   void handleTable(ts::SectionDemux&, const ts::BinaryTable& table) override {
     if (table.tableId() == ts::TID_NIT_ACT || table.tableId() == ts::TID_NIT_OTH) {
       auto nit = std::make_unique<ts::NIT>(context_, table);
-      if (nit->isValid() && nit->isCurrent()) networks_[nit->network_id] = std::move(nit);
+      if (nit->isValid() && nit->is_current) networks_[nit->network_id] = std::move(nit);
     } else if (table.tableId() == ts::TID_SDT_ACT || table.tableId() == ts::TID_SDT_OTH) {
       auto sdt = std::make_unique<ts::SDT>(context_, table);
-      if (sdt->isValid() && sdt->isCurrent()) {
+      if (sdt->isValid() && sdt->is_current) {
         auto key = std::make_pair(sdt->onetw_id, sdt->ts_id);
         sdts_[key] = std::move(sdt);
       }
