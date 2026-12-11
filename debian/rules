@@ -1,0 +1,19 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+export PKG_CONFIG_PATH = $(CURDIR)/build/vendor/lib/pkgconfig
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=$(CURDIR)/toolchain.cmake.d/debian-armhf.cmake -DMIRAKC_ARIB_TSDUCK_ARIB_CXXFLAGS=-Wno-error
+
+override_dh_auto_build:
+	ninja -C build vendor
+	ninja -C build
+
+override_dh_auto_install:
+	install -Dm755 build/bin/mirakc-arib debian/mirakc-arib/usr/bin/mirakc-arib
+
+override_dh_auto_test:

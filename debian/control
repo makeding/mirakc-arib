@@ -1,0 +1,13 @@
+Source: mirakc-arib
+Section: video
+Priority: optional
+Maintainer: Augma Contributors <augma@huggy.moe>
+Build-Depends: debhelper-compat (= 13), cmake, ninja-build, crossbuild-essential-armhf, pkg-config, autoconf, automake, libtool, patch
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: mirakc-arib
+Architecture: armhf
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Description: ARIB stream processing tools for mirakc
+ Processes Japanese broadcast transport streams and programme information.

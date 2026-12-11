@@ -52,6 +52,7 @@
 #include "service_filter.hh"
 #include "service_recorder.hh"
 #include "service_scanner.hh"
+#include "network_scanner.hh"
 #include "start_seeker.hh"
 #include "tsduck_helper.hh"
 #include "pes_printer.hh"
@@ -73,11 +74,12 @@ Tools to process ARIB TS streams.
 
 Usage:
   mirakc-arib (-h | --help)
-    [(scan-services | sync-clocks | collect-eits | collect-eitpf | collect-logos |
+    [(scan-services | scan-network | sync-clocks | collect-eits | collect-eitpf | collect-logos |
       filter-service | filter-program | filter-program-metadata |
       record-service | track-airtime | seek-start | print-pes)]
   mirakc-arib --version
   mirakc-arib scan-services [--sids=<sid>...] [--xsids=<sid>...] [<file>]
+  mirakc-arib scan-network [<file>]
   mirakc-arib sync-clocks [--sids=<sid>...] [--xsids=<sid>...] [<file>]
   mirakc-arib collect-eits [--sids=<sid>...] [--xsids=<sid>...]
                            [--time-limit=<ms>] [--streaming]
@@ -123,6 +125,13 @@ Logging:
 )";
 
 static const std::string kScanServices = "scan-services";
+static const std::string kScanNetwork = "scan-network";
+static const std::string kScanNetworkHelp = R"(
+Collect satellite NIT and SDT actual/other tables until end of input.
+
+Usage:
+  mirakc-arib scan-network [<file>]
+)";
 
 static const std::string kScanServicesHelp = R"(
 Scan services
@@ -1030,7 +1039,9 @@ class PosixFile final : public File {
 };
 
 void Init(const Args& args) {
-  if (args.at(kScanServices).asBool()) {
+  if (args.at(kScanNetwork).asBool()) {
+    InitLogger(kScanNetwork);
+  } else if (args.at(kScanServices).asBool()) {
     InitLogger(kScanServices);
   } else if (args.at(kSyncClocks).asBool()) {
     InitLogger(kSyncClocks);
@@ -1315,6 +1326,11 @@ void LoadOption(const Args& args, StartSeekerOption* opt) {
 }
 
 std::unique_ptr<PacketSink> MakePacketSink(const Args& args) {
+  if (args.at(kScanNetwork).asBool()) {
+    auto scanner = std::make_unique<NetworkScanner>();
+    scanner->Connect(std::make_unique<StdoutJsonlSink>());
+    return scanner;
+  }
   if (args.at(kScanServices).asBool()) {
     ServiceScannerOption option;
     LoadSidSet(args, "--sids", &option.sids);
@@ -1411,7 +1427,9 @@ std::unique_ptr<PacketSink> MakePacketSink(const Args& args) {
 }
 
 void ShowHelp(const Args& args) {
-  if (args.at(kScanServices).asBool()) {
+  if (args.at(kScanNetwork).asBool()) {
+    fmt::print(kScanNetworkHelp);
+  } else if (args.at(kScanServices).asBool()) {
     fmt::print(kScanServicesHelp);
   } else if (args.at(kSyncClocks).asBool()) {
     fmt::print(kSyncClocksHelp);
